@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17221d">
+  <title>Kneipenliste – Strichliste</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111a15; --panel:#1b2921; --muted:#a9b8ad; --green:#b7ef75; --gold:#f2c56b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+      font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:#f5f7f2;
+      background:radial-gradient(ellipse at top, #263b2d 0%, var(--bg) 62%); }
+    main { width:min(100%,680px); }
+    header { text-align:center; margin-bottom:26px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.18em; font-size:.75rem; font-weight:800; }
+    h1 { margin:8px 0 6px; font-size:clamp(2rem,7vw,3.2rem); letter-spacing:-.04em; }
+    header p { color:var(--muted); margin:0; }
+    .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .card { background:linear-gradient(145deg,#223329,var(--panel)); border:1px solid #35483a;
+      border-radius:22px; padding:22px; text-align:center; box-shadow:0 16px 38px #0003; }
+    .symbol { font-size:2.6rem; line-height:1.2; }
+    h2 { margin:8px 0 2px; font-size:1.35rem; }
+    .count { font-size:clamp(3.5rem,12vw,5.2rem); font-weight:850; line-height:1.2; font-variant-numeric:tabular-nums; margin:12px 0 18px; }
+    button { border:0; cursor:pointer; font:inherit; font-weight:800; transition:transform .08s,filter .15s; }
+    button:active { transform:scale(.97); }
+    button:focus-visible { outline:3px solid white; outline-offset:3px; }
+    .add { width:100%; min-height:58px; border-radius:15px; color:#152015; background:var(--green); font-size:1.7rem; }
+    .beer .add { background:var(--gold); }
+    .reset { display:block; margin:20px auto 0; padding:13px 22px; border-radius:12px; color:#f4f6f2;
+      background:#35443a; border:1px solid #536456; }
+    .total { text-align:center; color:var(--muted); margin:22px 0 0; font-size:.95rem; }
+    .total strong { color:#fff; font-variant-numeric:tabular-nums; }
+    .hint { text-align:center; color:#829287; font-size:.8rem; margin-top:18px; }
+    @media (max-width:480px) { body{padding:18px;} .cards{gap:10px;} .card{padding:16px 12px;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Deine Strichliste</div>
+      <h1>🍻 Kneipenliste</h1>
+      <p>Ein Tipp – ein Getränk gezählt.</p>
+    </header>
+
+    <section class="cards" aria-label="Getränkezähler">
+      <article class="card beer">
+        <div class="symbol" aria-hidden="true">🍺</div>
+        <h2>Bier</h2>
+        <div class="count" id="beer-count" aria-live="polite">0</div>
+        <button class="add" id="beer-add" type="button" aria-label="Ein Bier hinzufügen">+</button>
+      </article>
+      <article class="card">
+        <div class="symbol" aria-hidden="true">🥃</div>
+        <h2>Schnaps</h2>
+        <div class="count" id="shot-count" aria-live="polite">0</div>
+        <button class="add" id="shot-add" type="button" aria-label="Einen Schnaps hinzufügen">+</button>
+      </article>
+    </section>
+
+    <p class="total">Insgesamt gezählt: <strong id="total-count">0</strong></p>
+    <button class="reset" id="reset" type="button">↺ Alles zurücksetzen</button>
+    <p class="hint">Deine Zähler bleiben auf diesem Gerät gespeichert.</p>
+  </main>
+
+  <script>
+    const KEY = "kneipenliste-v1";
+    let counts = { beer: 0, shots: 0 };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Number.isInteger(saved.beer) && saved.beer >= 0 &&
+          Number.isInteger(saved.shots) && saved.shots >= 0) counts = saved;
+    } catch (_) {}
+
+    const beerEl = document.getElementById("beer-count");
+    const shotEl = document.getElementById("shot-count");
+    const totalEl = document.getElementById("total-count");
+
+    function render() {
+      beerEl.textContent = counts.beer;
+      shotEl.textContent = counts.shots;
+      totalEl.textContent = counts.beer + counts.shots;
+      try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch (_) {}
+    }
+
+    document.getElementById("beer-add").addEventListener("click", () => {
+      counts.beer++; render();
+    });
+    document.getElementById("shot-add").addEventListener("click", () => {
+      counts.shots++; render();
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      if (counts.beer === 0 && counts.shots === 0) return;
+      if (confirm("Bier- und Schnapszähler wirklich auf 0 setzen?")) {
+        counts = { beer: 0, shots: 0 }; render();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
